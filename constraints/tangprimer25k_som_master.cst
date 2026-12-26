@@ -1,0 +1,176 @@
+// =============================================================================
+// Sipeed Tang Primer 25K Core SOM — Complete Master Pinout Reference
+// Device: Gowin GW5A-LV25MG121NC1/I0 (Package: MBGA121N, 86 I/O balls)
+// Extracted directly from Apicula GW5A-25A chipdb for custom carrier PCBs.
+//
+// DO NOT pass this file directly to nextpnr-himbaechel.
+// Copy and uncomment the pins routed on your custom PCB into your active .cst.
+// Adjust IO_TYPE (e.g., LVCMOS33 / LVCMOS18) to match each bank's VCCIO rail.
+// =============================================================================
+
+// =============================================================================
+// LEFT EDGE I/Os (IOL) — Clean general-purpose & clock/PLL inputs
+// =============================================================================
+// IO_LOC  "iol3a"  E11; // IOL3A  [GCLKT_14, LPLL0_T_IN2]
+// IO_PORT "iol3a"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iol3b"  E10; // IOL3B  [GCLKC_14, LPLL0_C_FB0]
+// IO_PORT "iol3b"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iol5a"  C11; // IOL5A  [GCLKT_13, LPLL0_T_IN1]
+// IO_PORT "iol5a"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iol5b"  C10; // IOL5B  [GCLKC_13, LPLL0_C_FB1]
+// IO_PORT "iol5b"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iol9a"  D11; // IOL9A
+// IO_PORT "iol9a"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iol9b"  D10; // IOL9B
+// IO_PORT "iol9b"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iol12a" B11; // IOL12A
+// IO_PORT "iol12a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iol12b" B10; // IOL12B
+// IO_PORT "iol12b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iol14a" A11; // IOL14A [LPLL1_T_IN0]
+// IO_PORT "iol14a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iol14b" A10; // IOL14B
+// IO_PORT "iol14b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// =============================================================================
+// TOP EDGE I/Os (IOT) — High-count GPIO bank (great for motors/encoders/SPI)
+// =============================================================================
+// IO_LOC  "iot1a"  J11; // IOT1A  [GCLKT_15, LPLL0_T_IN0]
+// IO_PORT "iot1a"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot1b"  J10; // IOT1B  [GCLKC_15]
+// IO_PORT "iot1b"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot3a"  H11; // IOT3A  [GCLKT_16]
+// IO_PORT "iot3a"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot3b"  H10; // IOT3B  [GCLKC_16]
+// IO_PORT "iot3b"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot7a"  G11; // IOT7A
+// IO_PORT "iot7a"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot7b"  G10; // IOT7B
+// IO_PORT "iot7b"  IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot11a" K11; // IOT11A
+// IO_PORT "iot11a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot11b" L11; // IOT11B
+// IO_PORT "iot11b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot15a" L10; // IOT15A
+// IO_PORT "iot15a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot15b" K10; // IOT15B
+// IO_PORT "iot15b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot19a" L7;  // IOT19A
+// IO_PORT "iot19a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot19b" L8;  // IOT19B
+// IO_PORT "iot19b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot21a" K7;  // IOT21A
+// IO_PORT "iot21a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot21b" J7;  // IOT21B
+// IO_PORT "iot21b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot23a" L6;  // IOT23A
+// IO_PORT "iot23a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot23b" K6;  // IOT23B
+// IO_PORT "iot23b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot31a" L9;  // IOT31A
+// IO_PORT "iot31a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot31b" K9;  // IOT31B
+// IO_PORT "iot31b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot56a" J8;  // IOT56A [GCLKT_0, TPLL_T_IN1]
+// IO_PORT "iot56a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot56b" K8;  // IOT56B [GCLKC_0, TPLL_C_FB1]
+// IO_PORT "iot56b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot58a" F7;  // IOT58A [GCLKT_1, TPLL_T_IN2]
+// IO_PORT "iot58a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot58b" F6;  // IOT58B [GCLKC_1, TPLL_C_FB0]
+// IO_PORT "iot58b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot61a" H5;  // IOT61A [GCLKT_2, TPLL_T_IN0]
+// IO_PORT "iot61a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot61b" J5;  // IOT61B [GCLKC_2]
+// IO_PORT "iot61b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot63a" L5;  // IOT63A [GCLKT_3, RPLL0_T_IN0]
+// IO_PORT "iot63a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot63b" K5;  // IOT63B [GCLKC_3]
+// IO_PORT "iot63b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot66a" H8;  // IOT66A
+// IO_PORT "iot66a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot66b" H7;  // IOT66B
+// IO_PORT "iot66b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot68a" G7;  // IOT68A
+// IO_PORT "iot68a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot68b" G8;  // IOT68B
+// IO_PORT "iot68b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot72a" F5;  // IOT72A
+// IO_PORT "iot72a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iot72b" G5;  // IOT72B
+// IO_PORT "iot72b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// =============================================================================
+// RIGHT EDGE I/Os (IOR) — Clean general-purpose & clock/PLL inputs
+// =============================================================================
+// IO_LOC  "ior18a" L2;  // IOR18A
+// IO_PORT "ior18a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "ior18b" L1;  // IOR18B
+// IO_PORT "ior18b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "ior20a" K1;  // IOR20A
+// IO_PORT "ior20a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "ior20b" K2;  // IOR20B
+// IO_PORT "ior20b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "ior22a" J4;  // IOR22A
+// IO_PORT "ior22a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "ior22b" K4;  // IOR22B
+// IO_PORT "ior22b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "ior24a" G2;  // IOR24A
+// IO_PORT "ior24a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "ior24b" G1;  // IOR24B
+// IO_PORT "ior24b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "ior31a" L4;  // IOR31A [GCLKT_4, RPLL1_T_IN0]
+// IO_PORT "ior31a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "ior31b" L3;  // IOR31B [GCLKC_4, RPLL1_C_FB1]
+// IO_PORT "ior31b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "ior33a" J1;  // IOR33A [GCLKT_5, RPLL1_T_IN1]
+// IO_PORT "ior33a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "ior33b" J2;  // IOR33B [GCLKC_5, RPLL1_C_FB0]
+// IO_PORT "ior33b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// =============================================================================
+// BOTTOM EDGE I/Os (IOB) — General-purpose pins (safe after --cpu_as_gpio)
+// =============================================================================
+// IO_LOC  "iob24a" A1;  // IOB24A
+// IO_PORT "iob24a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iob26a" F2;  // IOB26A [GCLKT_9B]
+// IO_PORT "iob26a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iob26b" F1;  // IOB26B [GCLKC_9B]
+// IO_PORT "iob26b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iob56a" B3;  // IOB56A (Dock BL616 UART RX)
+// IO_PORT "iob56a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iob56b" C3;  // IOB56B (Dock BL616 UART TX)
+// IO_PORT "iob56b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iob60a" E3;  // IOB60A
+// IO_PORT "iob60a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iob89a" G4;  // IOB89A [GCLKT_7, BPLL_T_IN0]
+// IO_PORT "iob89a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iob89b" H4;  // IOB89B [GCLKC_7]
+// IO_PORT "iob89b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iob91a" H1;  // IOB91A [GCLKT_6A]
+// IO_PORT "iob91a" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iob91b" H2;  // IOB91B [GCLKC_6A]
+// IO_PORT "iob91b" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// =============================================================================
+// DUAL-PURPOSE / ONBOARD SOM PINS — Use with care (check gowin_pack flags)
+// =============================================================================
+// IO_LOC  "clk_50m" E2; // IOB12A [GCLKT_10B, D07, SSPI_WPN, SSI2] — Onboard 50 MHz XO
+// IO_PORT "clk_50m" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "iob12b"  E1; // IOB12B [GCLKC_10B, RDWR_B, LPLL1_C_IN1] (needs --cpu_as_gpio)
+// IO_LOC  "iob4a"   B2; // IOB4A  [D08, SDA] (needs --cpu_as_gpio / --i2c_as_gpio)
+// IO_LOC  "iob4b"   C2; // IOB4B  [D09, SCL, LPLL1_C_FB0] (needs --cpu_as_gpio / --i2c_as_gpio)
+// IO_LOC  "iob14b"  D1; // IOB14B [CLKHOLD_N, SSI3] (needs --sspi_as_gpio)
+
+// =============================================================================
+// RESERVED SOM PINS — DO NOT USE FOR GENERAL I/O
+//   JTAG (needs --jtag_as_gpio if repurposed — disables JTAG!):
+//     C1 (IOR1A  / TCK),  B1 (IOR3A  / TMS),  A2 (IOR3B / TDO),  A3 (IOR1B / TDI)
+//   Onboard 64 Mbit NOR Flash (MSPI — required for SPI flash boot):
+//     E6 (IOB37B / MCS_N), E7 (IOB62A / CCLK), D6 (IOB58B / MOSI),
+//     E5 (IOB58A / MISO),  D5 (IOB54A / MI2),  E4 (IOB54B / MI3)
+//   Configuration Control:
+//     D7 (IOB64A / DONE),  E8 (IOB37A / READY), D8 (IOB1A / RECONFIG_N)
+//   Bonded SSPI / Shared Balls (check SOM schematic before routing):
+//     A2_B8A (IOB8A), A3_B10B (IOB10B), B1_B10A (IOB10A), C1_B14A (IOB14A)
+// =============================================================================

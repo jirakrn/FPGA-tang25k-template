@@ -1,0 +1,7 @@
+// Optional onboard BL616 USB-UART bridge (Dock /dev/ttyUSB1).
+// Included only when building with DEBUG=1.
+IO_LOC "uart_rx" B3;
+IO_PORT "uart_rx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+IO_LOC "uart_tx" C3;
+IO_PORT "uart_tx" IO_TYPE=LVCMOS33 DRIVE=8 PULL_MODE=NONE;

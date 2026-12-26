@@ -1,0 +1,3 @@
+{
+  "build": "${workspaceFolder}/.slang/build.f"
+}

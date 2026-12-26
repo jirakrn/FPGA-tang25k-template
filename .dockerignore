@@ -1,0 +1,12 @@
+build/
+.git/
+.idea/
+.vscode/
+.slang/local/
+temp/
+__pycache__/
+*.pyc
+*.fs
+*.vcd
+*.fst
+abc.history

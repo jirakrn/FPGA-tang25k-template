@@ -1,0 +1,8 @@
+// Sipeed Tang Primer 25K (GW5A-LV25MG121NC1/I0)
+// 50 MHz external crystal oscillator
+IO_LOC "clk" E2;
+IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// Status LED / verified output pin
+IO_LOC "led" A11;
+IO_PORT "led" IO_TYPE=LVCMOS33 DRIVE=8 PULL_MODE=NONE;

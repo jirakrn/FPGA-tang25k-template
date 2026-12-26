@@ -1,0 +1,88 @@
+{
+  "design": "blink",
+  "design_id": "0x424C4E4B",
+  "description": "Tang Primer 25K blink template register map",
+  "default_baud": 115200,
+  "clk_freq_hz": 50000000,
+  "regs": [
+    {
+      "name": "design_id",
+      "addr": "0x00",
+      "access": "ro",
+      "description": "ASCII 'BLNK' identifier (0x424C4E4B)"
+    },
+    {
+      "name": "version",
+      "addr": "0x01",
+      "access": "ro",
+      "description": "Template firmware version (0x00010000 = 1.0.0)"
+    },
+    {
+      "name": "status",
+      "addr": "0x02",
+      "access": "ro",
+      "description": "bit 0: led output, bit 1: led_override_en"
+    },
+    {
+      "name": "led_ctrl",
+      "addr": "0x03",
+      "access": "rw",
+      "description": "bit 0: led_override_val, bit 1: led_override_en"
+    },
+    {
+      "name": "counter",
+      "addr": "0x04",
+      "access": "ro",
+      "description": "Current blink divider counter value"
+    },
+    {
+      "name": "toggles",
+      "addr": "0x05",
+      "access": "ro",
+      "description": "Autonomous LED toggle count since power-up"
+    },
+    {
+      "name": "scratch",
+      "addr": "0x06",
+      "access": "rw",
+      "description": "32-bit R/W scratchpad register for bus loopback testing"
+    },
+    {
+      "name": "ila_ctrl",
+      "addr": "0x10",
+      "access": "wo",
+      "description": "bit 0: arm, bit 1: force_trig, bit 2: reset_rd"
+    },
+    {
+      "name": "ila_status",
+      "addr": "0x11",
+      "access": "ro",
+      "description": "bits [1:0]: state, bit 2: done, bits [15:4]: capture depth"
+    },
+    {
+      "name": "ila_trig_mask",
+      "addr": "0x12",
+      "access": "rw",
+      "description": "32-bit ILA trigger bitmask (0 = immediate trigger)"
+    },
+    {
+      "name": "ila_trig_val",
+      "addr": "0x13",
+      "access": "rw",
+      "description": "32-bit ILA trigger match value"
+    },
+    {
+      "name": "ila_data",
+      "addr": "0x14",
+      "access": "ro",
+      "description": "Read next 32-bit captured ILA sample (auto-increments pointer)"
+    }
+  ],
+  "ila_probes": [
+    {"name": "cnt",             "msb": 24, "lsb": 0},
+    {"name": "led",             "msb": 25, "lsb": 25},
+    {"name": "led_reg",         "msb": 26, "lsb": 26},
+    {"name": "led_override_en", "msb": 27, "lsb": 27},
+    {"name": "toggles_lo",      "msb": 31, "lsb": 28}
+  ]
+}

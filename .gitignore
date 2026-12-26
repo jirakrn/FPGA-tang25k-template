@@ -1,0 +1,15 @@
+# Build outputs
+build/
+*.fs
+*.vcd
+*.fst
+abc.history
+
+# IDE / OS / scratch
+.idea/
+.vscode/
+.DS_Store
+.slang/local/
+temp/
+__pycache__/
+*.pyc

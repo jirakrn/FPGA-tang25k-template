@@ -1,0 +1,129 @@
+// =============================================================================
+// Sipeed Tang Primer 25K Dock (v60033) — Master Board Constraint Reference
+// Device: Gowin GW5A-LV25MG121NC1/I0 (MBGA121N, 3.3 V LVCMOS33)
+//
+// DO NOT pass this file directly to nextpnr-himbaechel.
+// Copy and uncomment only the pins your project uses into
+// constraints/tangprimer25k.cst.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// Primary Clock (50 MHz Crystal Oscillator)
+// -----------------------------------------------------------------------------
+// IO_LOC  "clk" E2;
+// IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// -----------------------------------------------------------------------------
+// Onboard BL616 USB-UART Bridge (/dev/ttyUSB1)
+// Note: Managed automatically by tangprimer25k_debug.cst when DEBUG=1.
+// -----------------------------------------------------------------------------
+// IO_LOC  "uart_rx" B3; // IOB56A — FPGA RX <- BL616 TX
+// IO_PORT "uart_rx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+// IO_LOC  "uart_tx" C3; // IOB56B — FPGA TX -> BL616 RX
+// IO_PORT "uart_tx" IO_TYPE=LVCMOS33 DRIVE=8 PULL_MODE=NONE;
+
+// -----------------------------------------------------------------------------
+// Dock User Buttons (Active-High when pressed — MUST use PULL_MODE=DOWN)
+// -----------------------------------------------------------------------------
+// IO_LOC  "btn_s1" H11; // IOT3A (GCLKT_16)
+// IO_PORT "btn_s1" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+// IO_LOC  "btn_s2" H10; // IOT3B (GCLKC_16)
+// IO_PORT "btn_s2" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+
+// -----------------------------------------------------------------------------
+// Status LED / Verified Output Pin
+// -----------------------------------------------------------------------------
+// IO_LOC  "led" A11; // IOL14A (shared with PMOD J6 pin 9)
+// IO_PORT "led" IO_TYPE=LVCMOS33 DRIVE=8 PULL_MODE=NONE;
+
+// -----------------------------------------------------------------------------
+// PMOD J4 (Pins 1,7 = +3V3; Pins 2,8,12 = GND)
+// -----------------------------------------------------------------------------
+// IO_LOC  "pmod_j4[0]" K1; // Pin 3  — IOR20A (shared w/ 40P)
+// IO_PORT "pmod_j4[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j4[1]" L2; // Pin 4  — IOR18A (shared w/ 40P)
+// IO_PORT "pmod_j4[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j4[2]" L5; // Pin 5  — IOT63A (GCLKT_3)
+// IO_PORT "pmod_j4[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j4[3]" K5; // Pin 6  — IOT63B (GCLKC_3)
+// IO_PORT "pmod_j4[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j4[4]" J4; // Pin 9  — IOR22A (shared w/ 40P)
+// IO_PORT "pmod_j4[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j4[5]" G2; // Pin 10 — IOR24A (shared w/ 40P)
+// IO_PORT "pmod_j4[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j4[6]" L4; // Pin 11 — IOR31A (GCLKT_4, shared w/ 40P)
+// IO_PORT "pmod_j4[6]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// -----------------------------------------------------------------------------
+// PMOD J5 (Dedicated I/Os — ideal for SPI, CAN transceiver, or encoders)
+// Pins 1,7 = +3V3; Pins 2,8 = GND
+// -----------------------------------------------------------------------------
+// IO_LOC  "pmod_j5[0]" C10; // Pin 3  — IOL5B (GCLKC_13)
+// IO_PORT "pmod_j5[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j5[1]" C11; // Pin 4  — IOL5A (GCLKT_13)
+// IO_PORT "pmod_j5[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j5[2]" B10; // Pin 5  — IOL12B
+// IO_PORT "pmod_j5[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j5[3]" B11; // Pin 6  — IOL12A
+// IO_PORT "pmod_j5[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j5[4]" D10; // Pin 9  — IOL9B
+// IO_PORT "pmod_j5[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j5[5]" D11; // Pin 10 — IOL9A
+// IO_PORT "pmod_j5[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j5[6]" G10; // Pin 11 — IOT7B
+// IO_PORT "pmod_j5[6]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j5[7]" G11; // Pin 12 — IOT7A
+// IO_PORT "pmod_j5[7]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// -----------------------------------------------------------------------------
+// PMOD J6 (Pins 1,7 = +3V3; Pins 2,8 = GND)
+// -----------------------------------------------------------------------------
+// IO_LOC  "pmod_j6[0]" L11; // Pin 3  — IOT11B
+// IO_PORT "pmod_j6[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j6[1]" E10; // Pin 4  — IOL3B (GCLKC_14)
+// IO_PORT "pmod_j6[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j6[2]" E11; // Pin 5  — IOL3A (GCLKT_14)
+// IO_PORT "pmod_j6[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j6[3]" A10; // Pin 6  — IOL14B
+// IO_PORT "pmod_j6[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j6[4]" A11; // Pin 9  — IOL14A (used by blink led)
+// IO_PORT "pmod_j6[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j6[5]" K7;  // Pin 10 — IOT21A (shared w/ 40P)
+// IO_PORT "pmod_j6[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j6[6]" L7;  // Pin 11 — IOT19A (shared w/ 40P)
+// IO_PORT "pmod_j6[6]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+// IO_LOC  "pmod_j6[7]" L10; // Pin 12 — IOT15A (shared w/ 40P)
+// IO_PORT "pmod_j6[7]" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// -----------------------------------------------------------------------------
+// 40-Pin Expansion Header J3 (Additional GPIO / SDRAM Header Pins)
+// Verify header pin index against Tang_Primer_25K_Dock_60033 schematic PDF.
+// -----------------------------------------------------------------------------
+// IO_LOC  "hdr40_k2"  K2;  // IOR20B
+// IO_LOC  "hdr40_l1"  L1;  // IOR18B
+// IO_LOC  "hdr40_k4"  K4;  // IOR22B
+// IO_LOC  "hdr40_g1"  G1;  // IOR24B
+// IO_LOC  "hdr40_l3"  L3;  // IOR31B (GCLKC_4)
+// IO_LOC  "hdr40_j1"  J1;  // IOR33A (GCLKT_5)
+// IO_LOC  "hdr40_j2"  J2;  // IOR33B (GCLKC_5)
+// IO_LOC  "hdr40_f7"  F7;  // IOT58A (GCLKT_1)
+// IO_LOC  "hdr40_f6"  F6;  // IOT58B (GCLKC_1)
+// IO_LOC  "hdr40_j8"  J8;  // IOT56A (GCLKT_0)
+// IO_LOC  "hdr40_k8"  K8;  // IOT56B (GCLKC_0)
+// IO_LOC  "hdr40_l9"  L9;  // IOT31A
+// IO_LOC  "hdr40_k9"  K9;  // IOT31B
+// IO_LOC  "hdr40_l8"  L8;  // IOT19B
+// IO_LOC  "hdr40_j7"  J7;  // IOT21B
+// IO_LOC  "hdr40_l6"  L6;  // IOT23A
+// IO_LOC  "hdr40_k6"  K6;  // IOT23B
+// IO_LOC  "hdr40_k10" K10; // IOT15B
+// IO_LOC  "hdr40_k11" K11; // IOT11A
+// IO_LOC  "hdr40_j11" J11; // IOT1A (GCLKT_15)
+// IO_LOC  "hdr40_j10" J10; // IOT1B (GCLKC_15)
+
+// -----------------------------------------------------------------------------
+// RESERVED PINS ON DOCK — DO NOT USE FOR GENERAL I/O
+//   JTAG:     C1 (TCK), B1 (TMS), A2 (TDO), A3 (TDI)
+//   Config:   D7 (DONE), E8 (READY), D8 (RECONFIG_N)
+//   MSPI:     E6 (MCS_N), E7 (CCLK), D6 (MOSI), E5 (MISO), D5 (MI2), E4 (MI3)
+// -----------------------------------------------------------------------------

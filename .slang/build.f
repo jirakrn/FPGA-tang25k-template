@@ -1,0 +1,9 @@
+-Ibuild/gen
+-DENABLE_DEBUG
+src/common/por_reset.sv
+src/common/sync_2ff.sv
+src/top.sv
+src/debug/debug_ila.sv
+src/debug/uart_reg_bridge.sv
+src/debug/uart_rx.sv
+src/debug/uart_tx.sv
