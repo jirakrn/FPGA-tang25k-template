@@ -1,0 +1,18 @@
+[submodule "third_party/ctu-can-fd"]
+	path = ip/ctu-can-fd
+	url = https://github.com/Logic-Design-Services/CTU-CAN-FD.git
+[submodule "third_party/verilog-uart"]
+	path = ip/verilog-uart
+	url = https://github.com/alexforencich/verilog-uart.git
+[submodule "third_party/verilog-i2c"]
+	path = ip/verilog-i2c
+	url = https://github.com/alexforencich/verilog-i2c.git
+[submodule "third_party/verilog-axis"]
+	path = ip/verilog-axis
+	url = https://github.com/alexforencich/verilog-axis.git
+[submodule "third_party/spi-master"]
+	path = ip/spi-master
+	url = https://github.com/nandland/spi-master.git
+[submodule "third_party/spi-slave"]
+	path = ip/spi-slave
+	url = https://github.com/nandland/spi-slave.git

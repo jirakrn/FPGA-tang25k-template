@@ -50,7 +50,8 @@ Read this file before editing RTL, constraints, scripts, or the `Makefile`.
 | `src/top.sv` | Project-specific | Top-level RTL, `por_reset`, and `` `ifdef ENABLE_DEBUG `` register map & ILA probes |
 | `src/common/` | Reusable | Audited primitives (`por_reset.sv`, `sync_2ff.sv`) — auto-discovered by `Makefile` |
 | `src/debug/` | Reusable | Universal UART register bridge (`uart_rx.sv`, `uart_tx.sv`, `uart_reg_bridge.sv`) + BSRAM ILA (`debug_ila.sv`) — compiled **only** when `DEBUG=1` |
-| `ip/<name>/` | Opt-in reusable | Prebuilt blocks (`pwm`, `encoder`, `safety`, `spi`, `can`, `clock`) — **not compiled** unless listed in `IP_MODULES` in `Makefile` |
+| `ip/` (upstream submodules) | Proven upstream IP | MIT-licensed git submodules (`ip/ctu-can-fd`, `ip/verilog-uart`, `ip/verilog-i2c`, `ip/verilog-axis`, `ip/spi-master`, `ip/spi-slave`) — **not compiled** unless listed in `THIRD_PARTY_MODULES` in `Makefile` |
+| `ip/<name>/` (local) | Opt-in local primitives | Audited small blocks (`pwm`, `encoder`, `safety`, `clock`) — **not compiled** unless listed in `IP_MODULES` in `Makefile` |
 | `constraints/` | Base + master refs | Active `tangprimer25k.cst` + `tangprimer25k_debug.cst` (`B3`/`C3`, `DEBUG=1` only) + commented-out `*_dock_master.cst` and `*_som_master.cst` |
 | `regs.json` | Single source of truth | Register map + `ila_probes` bit slices; `tools/gen_regs.py` generates `build/gen/reg_map.svh` (`REG_*` constants) |
 | `sim/` | Project sims | `tb_top.cpp` (top-level + UART bridge bit-bang) + `tb_*.sv` (isolated Verilator `--binary` unit tests) |
@@ -69,7 +70,7 @@ Read this file before editing RTL, constraints, scripts, or the `Makefile`.
   - Never use `1'sb1` for `+1` on signed counters (`1'sb1` evaluates to `-1`); use an explicit typed `ONE` localparam.
   - Do not put `` `timescale `` in `.sv` files (`Makefile` passes `--timescale 1ns/1ps` to Verilator).
   - In `.sv` testbenches, wait `#1` after `@(posedge clk)` before clearing single-cycle pulses (or drive on `negedge`) to prevent Verilator active-region races.
-- **When adding/removing `.sv` files or changing `IP_MODULES`:** Run `make filelist` to regenerate `.slang/build.f` so CLion's `slang-server` stays in sync.
+- **When adding/removing `.sv` files or changing `IP_MODULES`/`THIRD_PARTY_MODULES`:** Run `make filelist` to regenerate `.slang/build.f` so CLion's `slang-server` stays in sync.
 
 ---
 

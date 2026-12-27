@@ -10,16 +10,21 @@ FREQ_MHZ            ?= 50
 # Set DEBUG=0 to completely strip the UART debug bridge and free B3/C3 pins.
 DEBUG               ?= 1
 
-# Opt-in prebuilt IP modules from ip/<name>/ (blank = not compiled into bitstream).
-# Example: IP_MODULES := pwm encoder safety spi can
+# Opt-in small audited primitives from ip/<name>/ (blank = not compiled).
+# Available: pwm encoder safety
 IP_MODULES          ?=
+
+# Opt-in proven upstream MIT IP submodules in ip/ (blank = not compiled).
+# Available: ctu_can_fd uart i2c axis spi_master spi_slave
+THIRD_PARTY_MODULES ?=
 
 BUILD_DIR           := build
 GEN_DIR             := $(BUILD_DIR)/gen
 REG_HEADER          := $(GEN_DIR)/reg_map.svh
+CTU_CAN_FD_V        := $(GEN_DIR)/ctu_can_fd_top.v
 REGS_JSON           ?= regs.json
 CONFIG_STAMP        := $(BUILD_DIR)/.config_stamp
-CONFIG_SIG          := DEBUG=$(DEBUG)|IP=$(IP_MODULES)|TOP=$(TOP)|PROJECT=$(PROJECT)
+CONFIG_SIG          := DEBUG=$(DEBUG)|IP=$(IP_MODULES)|TP=$(THIRD_PARTY_MODULES)|TOP=$(TOP)|PROJECT=$(PROJECT)
 BASE_CST            ?= constraints/tangprimer25k.cst
 DEBUG_CST           ?= constraints/tangprimer25k_debug.cst
 ACTIVE_CST          := $(BUILD_DIR)/active.cst
@@ -47,14 +52,37 @@ IP_SRCS             := $(sort $(foreach m,$(IP_MODULES),$(filter-out %/tb_%.sv,$
 SV_UNIT_TBS         := $(sort $(wildcard sim/tb_*.sv))
 IP_UNIT_TBS         := $(sort $(wildcard ip/*/tb_*.sv))
 
+# Map THIRD_PARTY_MODULES names to proven upstream RTL files
+TP_SRCS             :=
+TP_GEN_DEPS         :=
+ifneq ($(filter ctu_can_fd,$(THIRD_PARTY_MODULES)),)
+TP_SRCS             += $(CTU_CAN_FD_V)
+TP_GEN_DEPS         += $(CTU_CAN_FD_V)
+endif
+ifneq ($(filter uart,$(THIRD_PARTY_MODULES)),)
+TP_SRCS             += ip/verilog-uart/rtl/uart.v ip/verilog-uart/rtl/uart_rx.v ip/verilog-uart/rtl/uart_tx.v
+endif
+ifneq ($(filter i2c,$(THIRD_PARTY_MODULES)),)
+TP_SRCS             += ip/verilog-i2c/rtl/i2c_master.v ip/verilog-i2c/rtl/i2c_slave.v
+endif
+ifneq ($(filter axis,$(THIRD_PARTY_MODULES)),)
+TP_SRCS             += ip/verilog-axis/rtl/axis_fifo.v ip/verilog-axis/rtl/axis_async_fifo.v
+endif
+ifneq ($(filter spi_master,$(THIRD_PARTY_MODULES)),)
+TP_SRCS             += ip/spi-master/Verilog/source/SPI_Master.v ip/spi-master/Verilog/source/SPI_Master_With_Single_CS.v
+endif
+ifneq ($(filter spi_slave,$(THIRD_PARTY_MODULES)),)
+TP_SRCS             += ip/spi-slave/Verilog/source/SPI_Slave.v
+endif
+
 ifeq ($(DEBUG),1)
-SRCS                := $(CORE_SRCS) $(IP_SRCS) $(DEBUG_SRCS)
+SRCS                := $(CORE_SRCS) $(IP_SRCS) $(TP_SRCS) $(DEBUG_SRCS)
 SV_DEFINES          := -DENABLE_DEBUG
 CST_INPUTS          := $(BASE_CST) $(DEBUG_CST)
 SIM_DBG_FLAGS       := -DSIM_DEBUG -DSIM_DBG_CLK_FREQ_HZ=$(SIM_DBG_CLK_FREQ_HZ) -DSIM_DBG_BAUD_RATE=$(SIM_DBG_BAUD_RATE)
 SIM_DBG_PARAMS      := -GDBG_CLK_FREQ_HZ=$(SIM_DBG_CLK_FREQ_HZ) -GDBG_BAUD_RATE=$(SIM_DBG_BAUD_RATE)
 else
-SRCS                := $(CORE_SRCS) $(IP_SRCS)
+SRCS                := $(CORE_SRCS) $(IP_SRCS) $(TP_SRCS)
 SV_DEFINES          :=
 CST_INPUTS          := $(BASE_CST)
 SIM_DBG_FLAGS       :=
@@ -69,6 +97,7 @@ BITSTREAM           := $(BUILD_DIR)/$(PROJECT).fs
 SIM_BIN             := $(BUILD_DIR)/sim/tb_top/V$(TOP)
 
 YOSYS               ?= yosys
+GHDL                ?= ghdl
 NEXTPNR             ?= nextpnr-himbaechel
 OSS_GOWIN_PACK      := $(HOME)/opt/oss-cad-suite/bin/gowin_pack
 GOWIN_PACK          ?= $(if $(wildcard $(OSS_GOWIN_PACK)),$(OSS_GOWIN_PACK),gowin_pack)
@@ -79,45 +108,48 @@ VERILATOR           ?= verilator
 WAVE_VIEWER         ?= surfer
 PYTHON              ?= python3
 
-.PHONY: all bit synth pnr gen-regs filelist lint sim test-sv test-ip test wave \
-        report pll detect flash flash-persist dbg-test ila ila-wave hil check \
-        docker-build docker-check docker-shell clean help FORCE
+.PHONY: all bit synth pnr gen-regs gen-ctu-can-fd filelist lint sim test-sv test-ip \
+        synth-third-party test wave report pll detect flash flash-persist dbg-test \
+        ila ila-wave hil check docker-build docker-check docker-shell clean help FORCE
 
 all: bit
 
 help:
 	@echo "Targets:"
-	@echo "  make / make bit       Build bitstream ($(BITSTREAM)) [DEBUG=$(DEBUG)]"
-	@echo "  make report           Print LUT/DFF/BSRAM utilization and Fmax summary"
-	@echo "  make synth            Run Yosys synthesis (saves $(SYNTH_LOG))"
-	@echo "  make pnr              Run nextpnr-himbaechel P&R (saves $(PNR_LOG))"
-	@echo "  make gen-regs         Generate $(REG_HEADER) from $(REGS_JSON)"
-	@echo "  make filelist         Generate .slang/build.f for IDE / slang-server"
-	@echo "  make lint             Run Verilator lint check (-Wall)"
-	@echo "  make sim              Run top-level Verilator testbench -> $(BUILD_DIR)/wave.fst"
-	@echo "  make test             Run all project unit testbenches (sim/tb_*.sv + sim/tb_top.cpp)"
-	@echo "  make test-ip          Run standalone Verilator unit tests for all ip/* modules"
-	@echo "  make wave             Open $(WAVE) in $(WAVE_VIEWER)"
-	@echo "  make pll OUT_MHZ=100  Generate experimental GW5A-25 PLL via gowin_pll"
-	@echo "  make detect           Detect connected FPGA board via JTAG"
-	@echo "  make flash            Load bitstream into volatile SRAM"
-	@echo "  make flash-persist    Write bitstream to SPI flash"
-	@echo "  make dbg-test         Quick UART ID + scratchpad check"
-	@echo "  make ila              Capture 50 MHz BSRAM ILA trace -> $(ILA_OUT)"
-	@echo "  make ila-wave         Capture BSRAM ILA trace and open in $(WAVE_VIEWER)"
-	@echo "  make hil              Run full Python HIL unittest suite (tests/)"
-	@echo "  make check            Full gate: lint + test + test-ip + DEBUG=0/1 builds + reports"
-	@echo "  make docker-build     Build pinned oss-cad-suite Docker verification image"
-	@echo "  make docker-check     Run full 'make check' inside the verified Docker container"
-	@echo "  make docker-shell     Open an interactive shell inside the Docker container"
-	@echo "  make clean            Remove build artifacts"
+	@echo "  make / make bit         Build bitstream ($(BITSTREAM)) [DEBUG=$(DEBUG)]"
+	@echo "  make report             Print LUT/DFF/BSRAM utilization and Fmax summary"
+	@echo "  make synth              Run Yosys synthesis (saves $(SYNTH_LOG))"
+	@echo "  make pnr                Run nextpnr-himbaechel P&R (saves $(PNR_LOG))"
+	@echo "  make gen-regs           Generate $(REG_HEADER) from $(REGS_JSON)"
+	@echo "  make gen-ctu-can-fd     Export CTU CAN FD VHDL -> $(CTU_CAN_FD_V) via GHDL"
+	@echo "  make filelist           Generate .slang/build.f for IDE / slang-server"
+	@echo "  make lint               Run Verilator lint check (-Wall)"
+	@echo "  make sim                Run top-level Verilator testbench -> $(BUILD_DIR)/wave.fst"
+	@echo "  make test               Run project unit tests (sim/tb_*.sv + sim/tb_top.cpp)"
+	@echo "  make test-ip            Run unit tests for local ip/* blocks (pwm, encoder, safety)"
+	@echo "  make synth-third-party  Verify GW5A synthesis on all 6 proven ip/ submodules"
+	@echo "  make wave               Open $(WAVE) in $(WAVE_VIEWER)"
+	@echo "  make pll OUT_MHZ=100    Generate experimental GW5A-25 PLL via gowin_pll"
+	@echo "  make detect             Detect connected FPGA board via JTAG"
+	@echo "  make flash              Load bitstream into volatile SRAM"
+	@echo "  make flash-persist      Write bitstream to SPI flash"
+	@echo "  make dbg-test           Quick UART ID + scratchpad check"
+	@echo "  make ila                Capture 50 MHz BSRAM ILA trace -> $(ILA_OUT)"
+	@echo "  make ila-wave           Capture BSRAM ILA trace and open in $(WAVE_VIEWER)"
+	@echo "  make hil                Run full Python HIL unittest suite (tests/)"
+	@echo "  make check              Full gate: lint + test + test-ip + DEBUG=0/1 builds + reports"
+	@echo "  make docker-build       Build pinned oss-cad-suite Docker verification image"
+	@echo "  make docker-check       Run full 'make check' inside the verified Docker container"
+	@echo "  make docker-shell       Open an interactive shell inside the Docker container"
+	@echo "  make clean              Remove build artifacts"
 	@echo ""
 	@echo "Options:"
-	@echo "  DEBUG=1 (default)     Include universal UART debug bridge (B3/C3)"
-	@echo "  DEBUG=0               Strip debug bridge completely (0 LUTs, frees B3/C3)"
-	@echo "  IP_MODULES=\"...\"      Opt-in modules from ip/ (e.g. \"pwm encoder safety spi can\")"
-	@echo "  ILA_MASK / ILA_VAL    32-bit ILA trigger mask & match value (default 0 = immediate)"
-	@echo "  WAVE=<path.fst>       Waveform file for 'make wave'"
+	@echo "  DEBUG=1 (default)       Include universal UART debug bridge + BSRAM ILA (B3/C3)"
+	@echo "  DEBUG=0                 Strip debug bridge completely (0 LUTs, 0 BSRAMs, frees B3/C3)"
+	@echo "  IP_MODULES=\"...\"        Opt-in local blocks (pwm encoder safety)"
+	@echo "  THIRD_PARTY_MODULES=... Opt-in proven MIT submodules (ctu_can_fd uart i2c axis spi_master spi_slave)"
+	@echo "  ILA_MASK / ILA_VAL      32-bit ILA trigger mask & match value (default 0 = immediate)"
+	@echo "  WAVE=<path.fst>         Waveform file for 'make wave'"
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)
@@ -127,12 +159,20 @@ $(REG_HEADER): $(REGS_JSON) tools/gen_regs.py | $(BUILD_DIR)
 
 gen-regs: $(REG_HEADER)
 
-filelist: $(REG_HEADER)
+$(CTU_CAN_FD_V): ip/ctu-can-fd/src/slf_rtl.yml | $(BUILD_DIR)
+	mkdir -p $(BUILD_DIR)/ctu_can_fd $(GEN_DIR)
+	@files=$$(awk '/- file:/ {print "ip/ctu-can-fd/src/" $$3}' ip/ctu-can-fd/src/slf_rtl.yml); \
+	$(GHDL) -a --std=08 --work=ctu_can_fd_rtl --workdir=$(BUILD_DIR)/ctu_can_fd $$files
+	bash -c 'ulimit -s unlimited && $(GHDL) --synth --std=08 --work=ctu_can_fd_rtl --workdir=$(BUILD_DIR)/ctu_can_fd --out=verilog ctu_can_fd_top > $@'
+
+gen-ctu-can-fd: $(CTU_CAN_FD_V)
+
+filelist: $(REG_HEADER) $(TP_GEN_DEPS)
 	@mkdir -p .slang
-	@printf '%s\n' -I$(GEN_DIR) -DENABLE_DEBUG $(CORE_SRCS) $(IP_SRCS) $(DEBUG_SRCS) > .slang/build.f
+	@printf '%s\n' -I$(GEN_DIR) -DENABLE_DEBUG $(CORE_SRCS) $(IP_SRCS) $(TP_SRCS) $(DEBUG_SRCS) > .slang/build.f
 	@echo "Updated .slang/build.f"
 
-# Track build options so changing DEBUG or IP_MODULES triggers a rebuild automatically
+# Track build options so changing DEBUG, IP_MODULES, or THIRD_PARTY_MODULES triggers a rebuild
 $(CONFIG_STAMP): FORCE | $(BUILD_DIR)
 	@old=$$(cat $@ 2>/dev/null || true); \
 	if [ "$$old" != "$(CONFIG_SIG)" ]; then \
@@ -144,7 +184,7 @@ $(ACTIVE_CST): $(CST_INPUTS) $(CONFIG_STAMP) | $(BUILD_DIR)
 
 synth: $(SYNTH_JSON)
 
-$(SYNTH_JSON): $(SRCS) $(REG_HEADER) $(CONFIG_STAMP) | $(BUILD_DIR)
+$(SYNTH_JSON): $(SRCS) $(REG_HEADER) $(TP_GEN_DEPS) $(CONFIG_STAMP) | $(BUILD_DIR)
 	$(YOSYS) -l $(SYNTH_LOG) -p "read_verilog -sv -I$(GEN_DIR) $(SV_DEFINES) $(SRCS); synth_gowin -top $(TOP) -family $(FAMILY_SYNTH) -json $@"
 	rm -f abc.history
 
@@ -162,10 +202,10 @@ $(BITSTREAM): $(PNR_JSON) | $(BUILD_DIR)
 report:
 	$(PYTHON) tools/report.py $(PNR_LOG)
 
-lint: $(SRCS) $(REG_HEADER)
+lint: $(SRCS) $(REG_HEADER) $(TP_GEN_DEPS)
 	$(VERILATOR) --lint-only -Wall -I$(GEN_DIR) $(SV_DEFINES) --top-module $(TOP) $(SRCS)
 
-sim: $(SRCS) $(SIM_TB) $(REG_HEADER) | $(BUILD_DIR)
+sim: $(SRCS) $(SIM_TB) $(REG_HEADER) $(TP_GEN_DEPS) | $(BUILD_DIR)
 	mkdir -p $(BUILD_DIR)/sim/tb_top
 	$(VERILATOR) --cc --exe --build --trace-fst -Wall -j 0 \
 		-I$(GEN_DIR) $(SV_DEFINES) \
@@ -179,7 +219,7 @@ sim: $(SRCS) $(SIM_TB) $(REG_HEADER) | $(BUILD_DIR)
 	$(SIM_BIN)
 
 # Run each SystemVerilog unit testbench (sim/tb_<mod>.sv) in isolation
-test-sv: $(SRCS) $(REG_HEADER) | $(BUILD_DIR)
+test-sv: $(SRCS) $(REG_HEADER) $(TP_GEN_DEPS) | $(BUILD_DIR)
 	@set -e; \
 	for tb in $(SV_UNIT_TBS); do \
 		name=$$(basename $$tb .sv); \
@@ -195,7 +235,7 @@ test-sv: $(SRCS) $(REG_HEADER) | $(BUILD_DIR)
 		$$dir/sim_bin; \
 	done
 
-# Run standalone Verilator unit tests for all opt-in ip/<mod>/ blocks
+# Run standalone Verilator unit tests for local ip/<mod>/ blocks
 test-ip: $(CORE_SRCS) | $(BUILD_DIR)
 	@set -e; \
 	for tb in $(IP_UNIT_TBS); do \
@@ -213,7 +253,26 @@ test-ip: $(CORE_SRCS) | $(BUILD_DIR)
 			src/common/*.sv $$ip_files $$tb; \
 		$$dir/sim_bin; \
 	done
-	@echo "=== All IP unit tests passed ==="
+	@echo "=== All local IP unit tests passed ==="
+
+# Verify GW5A synthesis of all proven upstream MIT submodules in ip/
+synth-third-party: $(CTU_CAN_FD_V)
+	@set -e; \
+	for spec in \
+		"ctu_can_fd_top:$(CTU_CAN_FD_V)" \
+		"uart:ip/verilog-uart/rtl/uart.v ip/verilog-uart/rtl/uart_rx.v ip/verilog-uart/rtl/uart_tx.v" \
+		"i2c_master:ip/verilog-i2c/rtl/i2c_master.v" \
+		"i2c_slave:ip/verilog-i2c/rtl/i2c_slave.v" \
+		"axis_async_fifo:ip/verilog-axis/rtl/axis_async_fifo.v" \
+		"SPI_Master_With_Single_CS:ip/spi-master/Verilog/source/SPI_Master.v ip/spi-master/Verilog/source/SPI_Master_With_Single_CS.v" \
+		"SPI_Slave:ip/spi-slave/Verilog/source/SPI_Slave.v"; \
+	do \
+		top=$${spec%%:*}; files=$${spec#*:}; \
+		echo "=== GW5A synth check: $$top ==="; \
+		$(YOSYS) -q -p "read_verilog $$files; synth_gowin -top $$top -family $(FAMILY_SYNTH)"; \
+	done; \
+	rm -f abc.history; \
+	echo "=== All upstream ip/ submodules synthesized cleanly for $(FAMILY_SYNTH) ==="
 
 test: test-sv sim
 	@echo "=== All simulation tests passed ==="
